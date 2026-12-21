@@ -49,11 +49,14 @@ async function check() {
     $('payBox').classList.add('hidden');
     return;
   }
-  $('box').innerHTML = `<div class="status-icon">⏳</div><h2>ההזמנה נקלטה</h2>
-    <p>מספר הזמנה: <b>${esc(id)}</b> · סכום: <b>${r.total} ₪</b></p>
-    <p class="small">ממתינים לאישור התשלום מהעסק. העמוד מתעדכן אוטומטית.</p>`;
+  $('box').innerHTML = `<div class="status-icon">🧾</div><h2>ההזמנה נשלחה, אבל עדיין לא שולמה</h2>
+    <p>מספר הזמנה: <b>${esc(id)}</b></p>
+    <p class="msg err">ההזמנה תאושר רק אחרי שהתשלום יתקבל. שליחת ההזמנה אינה תשלום.</p>
+    <p class="small">העמוד מתעדכן אוטומטית כשהתשלום יאושר.</p>`;
   $('payBox').classList.remove('hidden');
-  $('payBox').innerHTML = `<button id="payBtn" type="button">לתשלום בביט</button><div id="payMsg"></div>`;
+  $('payBox').innerHTML = `<h2>שלב הבא: תשלום</h2>
+    <p>סכום לתשלום: <b>${r.total} ₪</b></p>
+    <button id="payBtn" class="full" type="button">לתשלום ${r.total} ₪ בביט</button><div id="payMsg"></div>`;
   $('payBtn').onclick = () => withBusy($('payBtn'), 'טוען...', () => requestPayment(id, 'payMsg'));
   timer = setTimeout(check, 15000);
 }
