@@ -1,5 +1,5 @@
 // ===== הגדרה: כתובת השרת מ-Apps Script. הערך 'DEMO' מפעיל מצב דמו מקומי בדפדפן =====
-const API = 'PASTE_APPS_SCRIPT_URL_HERE';
+const API = 'https://script.google.com/macros/s/AKfycbxPLmOaCR7iJpy5O4qQtDbTPziEUHgwCWNXw0IYB3SFo73W8c9UoEJ0R5wbQyK1av0U/exec';
 const DEMO = API === 'DEMO';
 
 const $ = id => document.getElementById(id);
