@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b7a57">
+<meta name="description" content="OREL PROTEIN DESSERTS: קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:title" content="קינוחי בריאות">
+<meta property="og:description" content="קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<title>תפריט קינוחים</title>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hidden"></div>
+<div id="hdr"></div>
+<main class="page">
+  <img class="banner" src="img/poster.jpg" alt="מגוון הקינוחים של OREL">
+  <h1>תפריט קינוחים</h1>
+  <p class="small">כל הקינוחים שלנו עם תיאור ומחיר. להזמנה, עברו לעמוד ההזמנה.</p>
+  <div id="grid" class="catalog"><p class="small">טוען את התפריט...</p></div>
+</main>
+<div id="bar" class="mini hidden"></div>
+<footer class="foot" id="ftr"></footer>
+<script src="common.js"></script>
+<script>
+boot('menu').then(() => { $('grid').innerHTML = SHOP.menu.map(m => productCard(m, 0, 'show')).join(''); });
+</script>
+</body>
+</html>

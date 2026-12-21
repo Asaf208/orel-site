@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b7a57">
+<meta name="description" content="OREL PROTEIN DESSERTS: קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:title" content="קינוחי בריאות">
+<meta property="og:description" content="קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<title>אזור אישי</title>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hidden"></div>
+<div id="hdr"></div>
+<main class="page">
+  <h1>האזור האישי</h1>
+
+  <section id="joinSec">
+    <h2>הצטרפות לכרטיסיית ניקובים</h2>
+    <p class="small">ההצטרפות בחינם. כל הזמנה ששולמה מזכה בניקוב, ואחרי 10 ניקובים מקבלים 30% הנחה.</p>
+    <div class="grid2">
+      <div>
+        <label class="field"><span>שם מלא</span><input id="jName" autocomplete="name"></label>
+        <label class="field"><span>אימייל או טלפון</span><input id="jContact" autocomplete="email" inputmode="email"></label>
+        <button id="join" class="full" type="button">הצטרפות</button>
+        <div id="joinMsg"></div>
+      </div>
+      <div id="joinCard"></div>
+    </div>
+  </section>
+
+  <section id="loginBox">
+    <h2>כניסה</h2>
+    <p class="small">כניסה בקוד שנשלח לאימייל שנתתם בהזמנה.</p>
+    <div class="grid2">
+      <div>
+        <label class="field"><span>כתובת אימייל</span><input id="loginEmail" autocomplete="email" inputmode="email"></label>
+        <button id="sendCode" class="full" type="button">שליחת קוד כניסה</button>
+      </div>
+      <div>
+        <label class="field"><span>קוד בן 6 ספרות</span><input id="loginCode" inputmode="numeric" autocomplete="one-time-code"></label>
+        <button id="verifyCode" class="ghost full" type="button">כניסה</button>
+      </div>
+    </div>
+    <div id="loginMsg"></div>
+  </section>
+
+  <section id="accountBox" class="hidden">
+    <div class="row-head"><h3 id="accName">שלום</h3><button id="logout" class="ghost" type="button">יציאה</button></div>
+    <div id="accCard"></div>
+    <div id="accMsg"></div>
+    <h3 style="margin-top:18px">ההזמנות שלי</h3>
+    <div id="accOrders" class="orders"></div>
+  </section>
+</main>
+<div id="bar" class="mini hidden"></div>
+<footer class="foot" id="ftr"></footer>
+<script src="common.js"></script>
+<script>
+function renderCardInto(c, target) {
+  const dots = Array.from({ length: c.maxPunches }, (_, i) =>
+    `<span class="${i < c.punches ? 'on' : ''}" aria-hidden="true"></span>`).join('');
+  let info = `<p><b>${c.punches}</b> מתוך ${c.maxPunches} ניקובים</p>`;
+  if (c.pendingOrders) info += `<p class="msg ok">יש ${c.pendingOrders} הזמנות ממתינות לאישור תשלום.</p>`;
+  if (c.coupon) {
+    info += `<div class="coupon-box"><b>יש לכם הטבה: 30% הנחה בהזמנה הבאה</b>
+      <p class="small" style="margin:6px 0">הזינו את הקוד בעמוד התשלום:</p>
+      <div class="coupon-code">${esc(c.coupon.code)}</div>
+      <p class="small" style="margin:6px 0">תוקף עד ${new Date(c.coupon.expiresAt).toLocaleDateString('he-IL')}</p>
+      <button class="ghost" type="button" onclick="copyCode('${esc(c.coupon.code)}', this)">העתקת הקוד</button></div>`;
+  } else if (c.couponPending) {
+    info += `<p class="small">ההטבה משויכת כרגע להזמנה פתוחה.</p>`;
+  } else {
+    info += `<p class="small">עוד ${c.maxPunches - c.punches} ניקובים להטבה של 30%.</p>`;
+  }
+  $(target).innerHTML = `<div class="dots" aria-label="${c.punches} מתוך ${c.maxPunches} ניקובים">${dots}</div>${info}`;
+}
+async function copyCode(code, btn) {
+  try { await navigator.clipboard.writeText(code); btn.textContent = 'הועתק ✓'; }
+  catch (e) { btn.textContent = 'לא ניתן להעתיק, העתיקו ידנית'; }
+}
+function orderCard(o) {
+  const date = o.createdAt ? new Date(o.createdAt).toLocaleDateString('he-IL') : '';
+  return `<div class="order">
+    <div class="row"><b>${esc(o.orderId)}</b><span class="badge">${esc(STATUS_LABEL[o.status] || o.status)}</span></div>
+    <div class="small">${esc(o.items)}</div>
+    <div class="row"><span class="small">${esc(date)}</span><b>${esc(o.total)} ₪</b></div>
+    ${o.discount ? `<div class="small">כולל הנחה של ${esc(o.discount)} ₪</div>` : ''}
+    ${o.status === 'new' ? `<button onclick="requestPayment('${esc(o.orderId)}','accMsg')">לתשלום בביט</button>` : ''}
+  </div>`;
+}
+function showLoggedOut(msg) {
+  store.del('acct');
+  $('accountBox').classList.add('hidden');
+  $('loginBox').classList.remove('hidden');
+  if (msg) show('loginMsg', msg, false);
+}
+async function loadAccount() {
+  const token = store.get('acct');
+  if (!token) return;
+  const r = await apiPost({ action: 'account', token });
+  if (!r.ok) return showLoggedOut(r.error);
+  $('loginBox').classList.add('hidden');
+  $('accountBox').classList.remove('hidden');
+  $('accName').textContent = r.name ? `שלום ${r.name}` : 'האזור האישי שלי';
+  renderCardInto(r, 'accCard');
+  $('accOrders').innerHTML = r.orders && r.orders.length ? r.orders.map(orderCard).join('') : '<p class="small">אין הזמנות עדיין.</p>';
+}
+$('join').onclick = () => withBusy($('join'), 'שולח...', async () => {
+  const errs = [];
+  if (!$('jName').value.trim()) errs.push('נא להזין שם מלא');
+  if (!validContact($('jContact').value)) errs.push('נא להזין אימייל תקין או טלפון');
+  if (errs.length) return showList('joinMsg', errs);
+  const r = await apiPost({ action: 'join', name: $('jName').value, contact: $('jContact').value });
+  if (!r.ok) return show('joinMsg', r.error, false);
+  show('joinMsg', r.joined ? 'נרשמתם לכרטיסייה! מעכשיו כל הזמנה ששולמה מזכה בניקוב.' : 'אתם כבר חברים בכרטיסייה.', true);
+  renderCardInto(r, 'joinCard');
+});
+$('sendCode').onclick = () => withBusy($('sendCode'), 'שולח...', async () => {
+  const r = await apiPost({ action: 'login_request', contact: $('loginEmail').value });
+  if (!r.ok) return show('loginMsg', r.error, false);
+  show('loginMsg', r.message + (r.demoCode ? ` קוד לדמו: ${r.demoCode}` : ''), true);
+});
+$('verifyCode').onclick = () => withBusy($('verifyCode'), 'בודק...', async () => {
+  const r = await apiPost({ action: 'login_verify', contact: $('loginEmail').value, code: $('loginCode').value });
+  if (!r.ok) return show('loginMsg', r.error, false);
+  store.set('acct', r.token);
+  store.set('acctEmail', $('loginEmail').value.trim());
+  $('loginCode').value = '';
+  await loadAccount();
+});
+$('logout').onclick = async () => {
+  await apiPost({ action: 'logout', token: store.get('acct') });
+  showLoggedOut('התנתקתם מהאזור האישי.');
+};
+boot('account').then(loadAccount);
+</script>
+</body>
+</html>

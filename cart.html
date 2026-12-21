@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b7a57">
+<meta name="description" content="OREL PROTEIN DESSERTS: קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:title" content="קינוחי בריאות">
+<meta property="og:description" content="קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<title>הסל שלי</title>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hidden"></div>
+<div id="hdr"></div>
+<main class="page">
+  <h1>הסל שלי</h1>
+  <section id="lines"></section>
+  <section id="sum"></section>
+</main>
+<div id="bar" class="mini hidden"></div>
+<footer class="foot" id="ftr"></footer>
+<script src="common.js"></script>
+<script>
+function render() {
+  const c = getCart();
+  const lines = cartLines(c);
+  if (!lines.length) {
+    $('lines').innerHTML = '<p>הסל ריק.</p><a class="btn" href="shop.html">לבחירת קינוחים</a>';
+    $('sum').innerHTML = '';
+    return;
+  }
+  $('lines').innerHTML = lines.map(l => `
+    <div class="line">
+      <div>
+        <b>${esc(l.m.name)}</b>
+        <div class="small">${l.m.price} ₪ ליחידה</div>
+        <div class="qty" style="margin-top:6px">
+          <button class="ghost" onclick="changeQty('${l.id}',-1)" aria-label="הפחתה">−</button>
+          <span>${l.qty}</span>
+          <button onclick="changeQty('${l.id}',1)" aria-label="הוספה">+</button>
+        </div>
+      </div>
+      <div><b>${l.line} ₪</b></div>
+    </div>`).join('');
+  const sub = cartSubtotal(c);
+  $('sum').innerHTML = `<h2>סיכום</h2>
+    <div class="sum-row"><span>סכום הפריטים</span><b>${sub} ₪</b></div>
+    <div class="sum-row total"><span>מחיר סופי (איסוף עצמי)</span><b>${sub} ₪</b></div>
+    <div class="sum-row"><span>מחיר סופי עם משלוח</span><b>${sub + SHOP.deliveryFee} ₪</b></div>
+    <p class="small">קופון הנחה מוחל בעמוד התשלום, אם מזינים את הקוד.</p>
+    <div class="btn-row" style="margin-top:12px"><a class="btn ghost" href="shop.html">המשך לקניות</a><a class="btn" href="checkout.html">לתשלום</a></div>`;
+}
+function onCartChanged() { render(); }
+boot('cart').then(render);
+</script>
+</body>
+</html>

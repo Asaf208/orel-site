@@ -1,0 +1,164 @@
+/* פלטה: ורוד פודרה, בורדו, זהב ושמנת (לפי הפוסטר של OREL) */
+:root {
+  --bg: #fdf3f5; --surface: #ffffff; --text: #4a2440; --muted: #8a6478;
+  --primary: #b8476f; --primary-text: #ffffff; --ghost: #f7e4ea; --ghost-text: #6e2f5a;
+  --border: #ecd3da; --ok-bg: #e9f6ee; --err-bg: #fde8ea; --err: #b42340;
+  --shadow: 0 6px 18px rgba(143,58,98,.12); --dot-off: #ffffff; --soft: #fbe7ee;
+  --gold: #c9a04a; --plum: #6e2f5a;
+}
+:root[data-theme="dark"] {
+  --bg: #1d1120; --surface: #2a1a2c; --text: #f6e6ee; --muted: #c9a7b8;
+  --primary: #e0789f; --primary-text: #2a0f1f; --ghost: #3a2440; --ghost-text: #f6e6ee;
+  --border: #4a2f4f; --ok-bg: #1f3327; --err-bg: #3d1f2b; --err: #ff9bb5;
+  --shadow: none; --dot-off: #2a1a2c; --soft: #3a2440; --gold: #d9b15e; --plum: #f0b8cf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1120; --surface: #2a1a2c; --text: #f6e6ee; --muted: #c9a7b8;
+    --primary: #e0789f; --primary-text: #2a0f1f; --ghost: #3a2440; --ghost-text: #f6e6ee;
+    --border: #4a2f4f; --ok-bg: #1f3327; --err-bg: #3d1f2b; --err: #ff9bb5;
+    --shadow: none; --dot-off: #2a1a2c; --soft: #3a2440; --gold: #d9b15e; --plum: #f0b8cf;
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(15px, 0.4vw + 14px, 18px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+p { margin: 8px 0; }
+h1 { font-size: clamp(24px, 3.4vw, 34px); margin: 0 0 8px; }
+h2 { margin: 0 0 12px; font-size: clamp(18px, 2vw, 22px); }
+h3 { margin: 0; font-size: 1.05em; }
+ul.plain { list-style: none; padding: 0; margin: 0; }
+.small { font-size: 0.87em; color: var(--muted); }
+.hidden { display: none !important; }
+a { color: var(--primary); }
+.demo-bar { background: #fff4d6; color: #5a4300; padding: 10px 16px; font-size: 0.92em; border-bottom: 1px solid #e8d48a; }
+:root[data-theme="dark"] .demo-bar { background: #3a3110; color: #f5e6a8; border-color: #5a4b18; }
+
+/* ----- כותרת וניווט ----- */
+.topbar { background: var(--primary); color: var(--primary-text); padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+.topbar a { color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: clamp(17px, 2.2vw, 22px); white-space: nowrap; }
+.logo { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--primary); display: grid; place-items: center; font-size: 20px; }
+.nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; justify-content: flex-end; }
+.nav a { padding: 8px 10px; border-radius: 8px; white-space: nowrap; opacity: .9; }
+.nav a.on, .nav a:hover { background: rgba(255,255,255,.2); opacity: 1; }
+#themeBtn { background: rgba(255,255,255,.18); color: inherit; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; font-size: 1.2em; cursor: pointer; }
+
+/* ----- כפתורים ושדות ----- */
+main.page { max-width: 1100px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right)) 120px max(16px, env(safe-area-inset-left)); display: grid; gap: 18px; }
+section, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: clamp(16px, 2.4vw, 26px); box-shadow: var(--shadow); min-width: 0; }
+button, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: var(--primary-text); border: 0; border-radius: 10px; min-height: 44px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; touch-action: manipulation; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+button.ghost, .btn.ghost { background: var(--ghost); color: var(--ghost-text); }
+.btn.small-btn { min-height: 38px; padding: 6px 14px; }
+.field { display: block; margin: 8px 0; }
+.field > span { display: block; font-weight: 600; font-size: 0.9em; margin-bottom: 3px; }
+.field > span em { color: var(--err); font-style: normal; }
+input, textarea { width: 100%; padding: 12px; margin: 0; font: inherit; font-size: 16px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; }
+input[aria-invalid="true"] { border-color: var(--err); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-row > * { flex: 1 1 auto; }
+.full { width: 100%; }
+.row-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+fieldset { border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; padding: 10px 12px; }
+legend { font-weight: 700; padding: 0 4px; }
+.opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
+.opt input { width: 20px; height: 20px; margin: 0; }
+.msg { padding: 12px; border-radius: 10px; margin-top: 10px; overflow-wrap: anywhere; }
+.ok { background: var(--ok-bg); }
+.err { background: var(--err-bg); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--primary); font-size: 0.8em; font-weight: 700; }
+
+/* ----- דף הבית ----- */
+.home { text-align: center; padding: clamp(24px, 5vw, 56px) 8px; }
+.home-logo { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 12px; background: var(--primary); display: grid; place-items: center; font-size: 48px; box-shadow: var(--shadow); }
+.home .lead { max-width: 56ch; margin: 10px auto 22px; font-size: 1.08em; }
+.home-btns { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 680px; margin: 0 auto; }
+.big-btn { display: flex; flex-direction: column; gap: 4px; padding: 22px; border-radius: 16px; background: var(--surface); border: 2px solid var(--primary); color: var(--text); text-decoration: none; }
+.big-btn b { font-size: 1.25em; color: var(--primary); }
+.big-btn.primary { background: var(--primary); color: var(--primary-text); }
+.big-btn.primary b { color: var(--primary-text); }
+@media (min-width: 700px) { .home-btns { grid-template-columns: 1fr 1fr; } }
+
+/* ----- קטלוג ----- */
+.catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.dish { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
+.dish-top { height: 150px; display: grid; place-items: center; font-size: 52px; background: linear-gradient(135deg, hsl(var(--h) 55% 62%), hsl(calc(var(--h) + 30) 55% 44%)); overflow: hidden; }
+.dish-top img { width: 100%; height: 100%; object-fit: cover; }
+.dish-top.has-img { height: auto; background: var(--soft); display: block; }
+.dish-top.has-img img { width: 100%; height: auto; display: block; object-fit: contain; }
+.dish-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.dish-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
+.dish-foot b { font-size: 1.1em; }
+.qty { display: flex; align-items: center; gap: 10px; }
+.qty button { min-width: 44px; min-height: 44px; padding: 8px 0; }
+.qty span { min-width: 24px; text-align: center; font-weight: 800; }
+
+/* ----- סל וסיכום ----- */
+.line { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.line:last-child { border-bottom: 0; }
+.sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.sum-row.total { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 12px; font-size: 1.12em; font-weight: 800; }
+.summary-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+
+/* ----- פס סל תחתון ----- */
+.mini { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -4px 14px rgba(0,0,0,.12); padding: 10px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ----- כרטיסייה ----- */
+.dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 340px; margin: 8px 0; }
+.dots span { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--primary); background: var(--dot-off); }
+.dots span.on { background: var(--primary); }
+.coupon-box { border: 2px dashed var(--primary); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.coupon-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15em; font-weight: 800; letter-spacing: 1px; }
+.orders { display: grid; gap: 10px; margin-top: 12px; }
+.order { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 4px; }
+.order .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.order .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.order .actions button { flex: 1 1 130px; }
+
+/* ----- עמודי סטטוס ----- */
+.status-card { text-align: center; padding: clamp(28px, 6vw, 60px) 20px; }
+.status-icon { font-size: 56px; margin-bottom: 8px; }
+
+/* ----- פוטר ----- */
+footer.foot { max-width: 1100px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right)) 110px max(16px, env(safe-area-inset-left)); }
+.foot details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+.foot summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.foot details p { margin: 8px 0 0; }
+.biz { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.92em; }
+
+@media (min-width: 900px) {
+  .grid2 { grid-template-columns: 1fr 1fr; }
+  .home-logo { width: 120px; height: 120px; font-size: 60px; }
+}
+
+/* ----- תמונות ואווירה ----- */
+.topbar { background: linear-gradient(90deg, #b8476f, #8f3a62); border-bottom: 3px solid var(--gold); }
+.topbar .logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--gold); flex: 0 0 auto; }
+.hero-img { width: 100%; max-width: 680px; display: block; margin: 0 auto 18px; border-radius: 18px; border: 3px solid var(--gold); box-shadow: var(--shadow); }
+.banner { width: 100%; height: clamp(180px, 30vw, 300px); object-fit: cover; object-position: 50% 70%; display: block; border-radius: 18px; border: 2px solid var(--gold); box-shadow: var(--shadow); margin-bottom: 4px; }
+.lead-strong { color: var(--plum); font-weight: 700; font-size: 1.1em; }
+h1 { color: var(--plum); }
+:root[data-theme="dark"] h1 { color: var(--text); }
+.home { padding-top: 12px; }
+.big-btn { box-shadow: var(--shadow); }
+.big-btn.primary { background: linear-gradient(90deg, #b8476f, #8f3a62); border-color: var(--gold); }
+
+/* כותרת ממורכזת: OREL ומתחתיו קינוחי בריאות */
+.topbar { flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding-top: 14px; padding-bottom: 12px; position: sticky; }
+.topbar .brand { display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; }
+.topbar .brand-text { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.topbar .brand-name { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; letter-spacing: 4px; color: #f6d77a; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.topbar .brand-sub { font-size: .85em; font-weight: 600; opacity: .95; }
+.topbar .nav { flex: none; justify-content: center; flex-wrap: wrap; }
+#themeBtn { position: absolute; inset-inline-end: 12px; top: 12px; }
+
+.sel { width: 100%; padding: 12px; font: inherit; font-size: 16px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; }
+.topbar .brand-name { letter-spacing: 2px; font-size: clamp(20px, 3vw, 28px); }
+
+/* העלון מוצג במלואו, בלי חיתוך */
+.banner { height: auto; object-fit: contain; max-width: 640px; width: 100%; margin: 0 auto 4px; }

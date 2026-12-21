@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b7a57">
+<meta name="description" content="OREL PROTEIN DESSERTS: קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:title" content="קינוחי בריאות">
+<meta property="og:description" content="קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<title>תשלום</title>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hidden"></div>
+<div id="hdr"></div>
+<main class="page">
+  <h1>תשלום והזמנה</h1>
+  <div class="grid2">
+    <section>
+      <h2>פרטי לקוח ומשלוח</h2>
+      <label class="field"><span>שם מלא <em>*</em></span><input id="name" autocomplete="name"></label>
+      <label class="field"><span>אימייל או טלפון <em>*</em></span><input id="contact" autocomplete="email" inputmode="email"></label>
+      <fieldset>
+        <legend>קבלת ההזמנה</legend>
+        <label class="opt"><input type="radio" name="ful" value="pickup" checked> איסוף עצמי (בתיאום מראש)</label>
+        <label class="opt"><input type="radio" name="ful" value="delivery"> משלוח לקרית מלאכי (+10 ₪)</label>
+      </fieldset>
+      <label id="pickupField" class="field"><span>מקום איסוף <em>*</em></span><select id="pickupCity" class="sel"><option value="">בחרו מקום איסוף</option><option>קרית מלאכי</option><option>נתניה</option></select></label>
+      <p class="small">האיסוף מתואם מראש עם העסק. בחרו את מקום האיסוף לפני התשלום.</p>
+      <label id="addrField" class="field hidden"><span>כתובת למשלוח בקרית מלאכי <em>*</em></span><input id="address" autocomplete="street-address"></label>
+      <label class="field"><span>קוד קופון (אם קיבלתם הטבה)</span><input id="couponCode" autocomplete="off" style="text-transform:uppercase"></label>
+      <label class="field"><span>הערות להזמנה</span><textarea id="notes" rows="2"></textarea></label>
+    </section>
+    <section>
+      <h2>סיכום ההזמנה</h2>
+      <div id="sum"></div>
+      <div id="payMsg"></div>
+      <button id="pay" class="full" type="button" style="margin-top:12px">שלם עכשיו</button>
+      <p class="small">לאחר אישור ההזמנה תועברו לעמוד אישור. התשלום מתבצע בביט או בהעברה לפי הוראות העסק.</p>
+    </section>
+  </div>
+</main>
+<div id="bar" class="mini hidden"></div>
+<footer class="foot" id="ftr"></footer>
+<script src="common.js"></script>
+<script>
+function fulfillment() {
+  const r = document.querySelector('input[name="ful"]:checked');
+  return r ? r.value : 'pickup';
+}
+function validateCheckout() {
+  const errs = [];
+  const name = $('name'), contact = $('contact'), addr = $('address');
+  name.setAttribute('aria-invalid', String(!name.value.trim()));
+  contact.setAttribute('aria-invalid', String(!validContact(contact.value)));
+  if (!name.value.trim()) errs.push('נא להזין שם מלא');
+  if (!validContact(contact.value)) errs.push('נא להזין אימייל תקין או טלפון');
+  if (fulfillment() === 'delivery') {
+    const bad = addr.value.trim().length < 5;
+    addr.setAttribute('aria-invalid', String(bad));
+    if (bad) errs.push('נא להזין כתובת למשלוח');
+  }
+  if (fulfillment() === 'pickup' && !$('pickupCity').value) errs.push('נא לבחור מקום איסוף: קרית מלאכי או נתניה');
+  if (!cartCount(getCart())) errs.push('הסל ריק. בחרו קינוח לפני התשלום');
+  return errs;
+}
+function renderSum() {
+  const c = getCart();
+  const lines = cartLines(c);
+  $('addrField').classList.toggle('hidden', fulfillment() !== 'delivery');
+  $('pickupField').classList.toggle('hidden', fulfillment() !== 'pickup');
+  if (!lines.length) { $('sum').innerHTML = '<p>הסל ריק. <a href="shop.html">לבחירת קינוחים</a></p>'; return; }
+  const fee = fulfillment() === 'delivery' ? SHOP.deliveryFee : 0;
+  $('sum').innerHTML = `<ul class="plain summary-list">${lines.map(l =>
+    `<li><span>${esc(l.m.name)} × ${l.qty}</span><b>${l.line} ₪</b></li>`).join('')}</ul>
+    <div class="sum-row"><span>משלוח</span><b>${fee} ₪</b></div>
+    <div class="sum-row total"><span>מחיר סופי</span><b>${cartSubtotal(c) + fee} ₪</b></div>`;
+}
+document.querySelectorAll('input[name="ful"]').forEach(r => r.addEventListener('change', renderSum));
+
+$('pay').onclick = () => withBusy($('pay'), 'מעבד...', async () => {
+  const errs = validateCheckout();
+  if (errs.length) return showList('payMsg', errs);
+  const items = Object.entries(getCart()).map(([id, qty]) => ({ id, qty }));
+  try {
+    const r = await apiPost({
+      action: 'order', name: $('name').value, contact: $('contact').value,
+      couponCode: $('couponCode').value, notes: $('notes').value,
+      fulfillment: fulfillment(), address: $('address').value, pickupCity: $('pickupCity').value, items
+    });
+    if (!r.ok) { store.set('lastError', r.error); location.href = 'error.html'; return; }
+    store.set('lastOrder', r.orderId);
+    setCart({});
+    location.href = 'confirm.html';
+  } catch (e) {
+    store.set('lastError', 'שגיאת תקשורת עם השרת. הסל שלכם נשמר, נסו שוב.');
+    location.href = 'error.html';
+  }
+});
+
+boot('checkout').then(() => {
+  const email = store.get('acctEmail');
+  if (email && !$('contact').value) $('contact').value = email;
+  renderSum();
+});
+</script>
+</body>
+</html>

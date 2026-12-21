@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b7a57">
+<meta name="description" content="OREL PROTEIN DESSERTS: קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:title" content="קינוחי בריאות">
+<meta property="og:description" content="קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<title>ניהול הזמנות</title>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hidden"></div>
+<div id="hdr"></div>
+<main class="page">
+  <section>
+    <h2>ניהול הזמנות</h2>
+    <div class="btn-row">
+      <label class="field" style="flex:2 1 220px"><span>סיסמת מנהל</span><input id="pw" type="password" autocomplete="off"></label>
+      <button id="loadOrders" class="ghost" type="button" style="flex:1 1 140px; align-self:end">טעינת הזמנות</button>
+    </div>
+    <div id="demoTools" class="btn-row hidden" style="margin-top:10px">
+      <button id="demoExpire" class="ghost" type="button">דמו: קדם את הקופונים ב-61 יום</button>
+      <button id="demoReset" class="ghost" type="button">דמו: איפוס כל הנתונים</button>
+    </div>
+    <div id="msg"></div>
+    <div id="orders" class="orders"></div>
+  </section>
+</main>
+<div id="bar" class="mini hidden"></div>
+<footer class="foot" id="ftr"></footer>
+<script src="common.js"></script>
+<script>
+function actions(o) {
+  if (o.status === 'new') return `<button onclick="setSt('${o.orderId}','paid')">סומן כשולם</button>
+    <button class="ghost" onclick="setSt('${o.orderId}','cancelled')">ביטול</button>`;
+  if (o.status === 'paid') return `<button onclick="setSt('${o.orderId}','delivered')">סומן כנמסר</button>`;
+  return '';
+}
+$('loadOrders').onclick = () => withBusy($('loadOrders'), 'טוען...', async () => {
+  const r = await apiPost({ action: 'admin_orders', password: $('pw').value });
+  if (!r.ok && r.error === 'פעולה לא מוכרת') r.error = 'השרת לא מעודכן: בצעו פריסה חדשה של Code.gs ב-Apps Script';
+  if (!r.ok) return show('msg', r.error, false);
+  if (!r.orders.length) return $('orders').innerHTML = '<p class="small">אין הזמנות עדיין.</p>';
+  $('orders').innerHTML = r.orders.map(o => `
+    <div class="order">
+      <div class="row"><b>${esc(o.orderId)}</b><span class="badge">${esc(o.status)}</span></div>
+      <div>${esc(o.name)} · <span class="small">${esc(o.contact)}</span></div>
+      <div class="small">${esc(o.items)}</div>
+      <div class="row"><b>${esc(o.total)} ₪</b>${o.couponCode ? '<span class="badge">מימוש קופון</span>' : ''}</div>
+      <div class="actions">${actions(o)}</div>
+    </div>`).join('');
+});
+async function setSt(orderId, status) {
+  const r = await apiPost({ action: 'admin_set_status', password: $('pw').value, orderId, status });
+  if (!r.ok) show('msg', r.error, false);
+  $('loadOrders').click();
+}
+if (DEMO) {
+  $('demoTools').classList.remove('hidden');
+  $('demoExpire').onclick = () => {
+    const db = dbLoad();
+    Object.values(db.cards).forEach(c => { if (c.couponStatus === 'active') c.couponExpires = Date.now() - 1; });
+    dbSave(db);
+    show('msg', 'בוצע: הקופונים הפעילים פג תוקפם.', true);
+  };
+  $('demoReset').onclick = () => { store.del('punch-demo-v1'); store.del('acct'); store.del('cart'); location.reload(); };
+}
+boot('admin');
+</script>
+</body>
+</html>

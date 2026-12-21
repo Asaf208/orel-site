@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b7a57">
+<meta name="description" content="OREL PROTEIN DESSERTS: קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:title" content="קינוחי בריאות">
+<meta property="og:description" content="קינוחים טעימים להזמנה אונליין, עם כרטיסיית ניקובים והטבות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<title>אישור הזמנה</title>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hidden"></div>
+<div id="hdr"></div>
+<main class="page">
+  <section class="status-card" id="box"><div class="status-icon">⏳</div><h2>בודקים את סטטוס ההזמנה...</h2></section>
+  <section class="card hidden" id="payBox"></section>
+</main>
+<div id="bar" class="mini hidden"></div>
+<footer class="foot" id="ftr"></footer>
+<script src="common.js"></script>
+<script>
+let timer = null;
+async function check() {
+  clearTimeout(timer);
+  const id = store.get('lastOrder');
+  if (!id) {
+    $('box').innerHTML = `<div class="status-icon">🤔</div><h2>אין הזמנה אחרונה להצגה</h2>
+      <p><a class="btn" href="shop.html">להזמנה חדשה</a></p>`;
+    return;
+  }
+  const r = await apiPost({ action: 'order_status', orderId: id });
+  if (!r.ok) { store.set('lastError', r.error); location.href = 'error.html'; return; }
+  if (r.status === 'cancelled') {
+    store.set('lastError', 'ההזמנה בוטלה על ידי העסק.');
+    location.href = 'error.html';
+    return;
+  }
+  if (r.status === 'paid' || r.status === 'delivered') {
+    $('box').innerHTML = `<div class="status-icon">✅</div><h2>ההזמנה אושרה!</h2>
+      <p>מספר הזמנה: <b>${esc(id)}</b></p>
+      <p class="small">תודה! ${r.status === 'paid' ? 'הניקוב נוסף לכרטיסייה שלכם.' : 'בתיאבון!'}</p>
+      <p><a class="btn" href="index.html">חזרה לדף הבית</a></p>`;
+    $('payBox').classList.add('hidden');
+    return;
+  }
+  $('box').innerHTML = `<div class="status-icon">⏳</div><h2>ההזמנה נקלטה</h2>
+    <p>מספר הזמנה: <b>${esc(id)}</b> · סכום: <b>${r.total} ₪</b></p>
+    <p class="small">ממתינים לאישור התשלום מהעסק. העמוד מתעדכן אוטומטית.</p>`;
+  $('payBox').classList.remove('hidden');
+  $('payBox').innerHTML = `<button id="payBtn" type="button">לתשלום בביט</button><div id="payMsg"></div>`;
+  $('payBtn').onclick = () => withBusy($('payBtn'), 'טוען...', () => requestPayment(id, 'payMsg'));
+  timer = setTimeout(check, 15000);
+}
+boot('confirm').then(check);
+</script>
+</body>
+</html>
