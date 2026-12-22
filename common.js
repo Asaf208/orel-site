@@ -217,7 +217,7 @@ const DEMO_MENU = [
   { id: 'd1', name: 'בראוניז', icon: '🍫', img: 'img/brownie-nutella.jpg', desc: 'לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 40, allergens: ['ביצה'] },
   { id: 'd2', name: 'עוגיות נוטלה', icon: '🍪', img: 'img/cookies-chocolate.jpg', desc: 'לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 50, allergens: ['ביצה'] },
   { id: 'd3', name: 'כדורי שוקולד', icon: '🥥', img: 'img/chocolate-balls.jpg', desc: 'אפשרות ללא גלוטן. לגבי הציפוי אפשר לבחור ציפוי שבבי קוקוס, סוכריות או מעורב.', tags: ['אפשרות ללא גלוטן'], price: 60, allergens: ['[לאשר מול המתכון]'] },
-  { id: 'd4', name: 'מאפינס', icon: '🧁', desc: 'מאפינס במגוון ממרחים ותוספות. מומלץ לפנות אלינו לגבי האופציות. לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 60, allergens: ['שקדים', 'ביצה'] }
+  { id: 'd4', name: 'מאפינס', icon: '🧁', img: 'img/muffins.jpg', desc: 'מאפינס במגוון ממרחים ותוספות. מומלץ לפנות אלינו לגבי האופציות. לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 60, allergens: ['שקדים', 'ביצה'] }
 ];
 const DEMO_PW = '1234';
 const DEMO_BUSINESS = { name: 'OREL PROTEIN DESSERTS', legalName: '[שם משפטי של העסק]', id: '[מספר עוסק / ח.פ]', phone: '0587787271', email: '[אימייל ליצירת קשר]', address: '[כתובת העסק, אם יש]' };
