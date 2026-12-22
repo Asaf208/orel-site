@@ -118,7 +118,7 @@ function productCard(m, qty, mode) {
       <p class="small">${esc(m.desc || '')}</p>
       ${allergens}
       <div class="tags">${tags}</div>
-      <div class="dish-foot"><b>${m.price} ₪</b>${foot}</div>
+      <div class="dish-foot"><b>${m.variable ? 'לפי בקשה' : m.price + ' ₪'}</b>${foot}</div>
     </div>
   </article>`;
 }
@@ -217,7 +217,8 @@ const DEMO_MENU = [
   { id: 'd1', name: 'בראוניז', icon: '🍫', img: 'img/brownie-nutella.jpg', desc: 'לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 40, allergens: ['ביצה'] },
   { id: 'd2', name: 'עוגיות נוטלה', icon: '🍪', img: 'img/cookies-chocolate.jpg', desc: 'לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 50, allergens: ['ביצה'] },
   { id: 'd3', name: 'כדורי שוקולד', icon: '🥥', img: 'img/chocolate-balls.jpg', desc: 'אפשרות ללא גלוטן. לגבי הציפוי אפשר לבחור ציפוי שבבי קוקוס, סוכריות או מעורב.', tags: ['אפשרות ללא גלוטן'], price: 60, allergens: ['[לאשר מול המתכון]'] },
-  { id: 'd4', name: 'מאפינס', icon: '🧁', img: 'img/muffins.jpg', desc: 'מאפינס במגוון ממרחים ותוספות. מומלץ לפנות אלינו לגבי האופציות. לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 60, allergens: ['שקדים', 'ביצה'] }
+  { id: 'd4', name: 'מאפינס', icon: '🧁', img: 'img/muffins.jpg', desc: 'מאפינס במגוון ממרחים ותוספות. מומלץ לפנות אלינו לגבי האופציות. לא מכיל גלוטן', tags: ['ללא גלוטן'], price: 60, allergens: ['שקדים', 'ביצה'] },
+  { id: 'd5', name: 'מארז טעימות', icon: '🎁', img: 'img/tasting-box.jpg', desc: 'מארז מעורב מקינוחי התפריט לפי בקשתכם. המחיר נקבע לאחר אישור העסק. יש לפרט בהערות אילו קינוחים תרצו', tags: [], price: 0, variable: true, allergens: ['[לאשר מול המתכון]'] }
 ];
 const DEMO_PW = '1234';
 const DEMO_BUSINESS = { name: 'OREL PROTEIN DESSERTS', legalName: '[שם משפטי של העסק]', id: '[מספר עוסק / ח.פ]', phone: '0587787271', email: '[אימייל ליצירת קשר]', address: '[כתובת העסק, אם יש]' };
@@ -259,12 +260,12 @@ function demoOrder(db, b) {
   const name = String(b.name || '').trim(), contact = normC(b.contact);
   if (!name || !contact) return { ok: false, error: 'נא למלא שם ואימייל או טלפון' };
   if (!Array.isArray(b.items) || !b.items.length) return { ok: false, error: 'הסל ריק' };
-  let subtotal = 0; const parts = [];
+  let subtotal = 0; let hasVar = false; const parts = [];
   for (const it of b.items) {
     const m = DEMO_MENU.find(x => x.id === it.id);
     const q = Math.floor(Number(it.qty));
     if (!m || !(q >= 1 && q <= 20)) return { ok: false, error: 'פריט לא חוקי בהזמנה' };
-    subtotal += m.price * q; parts.push(m.name + ' x' + q);
+    if (m.variable) hasVar = true; subtotal += m.price * q; parts.push(m.name + ' x' + q);
   }
   const fulfillment = b.fulfillment === 'delivery' ? 'delivery' : 'pickup';
   const address = String(b.address || '').trim();
@@ -284,9 +285,10 @@ function demoOrder(db, b) {
   }
   const fee = fulfillment === 'delivery' ? SHOP.deliveryFee : 0;
   const total = Math.round((subtotal - discount + fee) * 100) / 100;
+  if (hasVar && !String(b.notes || '').trim()) return { ok: false, error: 'במארז טעימות יש לפרט בהערות אילו קינוחים תרצו' };
   const orderId = 'O' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
   db.orders.push({ orderId, createdAt: new Date().toISOString(), name, contact,
-    items: parts.join(', ') + (fee ? ' + משלוח' : ''), subtotal, discount, total, couponCode, status: 'new', punched: false,
+    items: parts.join(', ') + (fee ? ' + משלוח' : '') + (hasVar ? ' [מחיר ייקבע]' : ''), subtotal, discount, total, couponCode, status: 'new', punched: false,
     fulfillment, address: fulfillment === 'delivery' ? address : 'איסוף מ' + pickupCity, notes: String(b.notes || '').trim() });
   if (!card) {
     card = { name, punches: 0, cardStatus: 'active', couponCode: '', couponStatus: '', couponExpires: '', couponOrderId: '' };
@@ -300,6 +302,7 @@ function demoSetStatus(db, b) {
   if (!o) return { ok: false, error: 'הזמנה לא נמצאה' };
   const card = db.cards[normC(o.contact)];
   const cur = o.status, nx = b.status;
+  if (cur === 'new' && nx === 'paid' && String(o.items).indexOf('[מחיר ייקבע]') >= 0) return { ok: false, error: 'יש לקבוע מחיר למארז לפני סימון כשולמה' };
   if (cur === 'new' && nx === 'paid') {
     if (!card) return { ok: false, error: 'כרטיסייה לא נמצאה' };
     refresh(card);
@@ -327,10 +330,20 @@ function demoSetStatus(db, b) {
   o.status = nx;
   return { ok: true };
 }
+function demoSetPrice(db, b) {
+  const o = db.orders.find(x => x.orderId === b.orderId);
+  if (!o) return { ok: false, error: 'הזמנה לא נמצאה' };
+  const amount = Math.round(Number(b.total) * 100) / 100;
+  if (!(amount > 0)) return { ok: false, error: 'נא להזין מחיר גדול מ-0' };
+  o.total = amount;
+  o.items = String(o.items).replace(' [מחיר ייקבע]', '');
+  return { ok: true };
+}
 function demoPaymentLink(db, b) {
   const o = db.orders.find(x => x.orderId === b.orderId);
   if (!o) return { ok: false, error: 'הזמנה לא נמצאה' };
   if (o.status !== 'new') return { ok: false, error: 'ההזמנה כבר לא ממתינה לתשלום' };
+  if (String(o.items).indexOf('[מחיר ייקבע]') >= 0) return { ok: false, error: 'מחיר המארז עדיין לא נקבע. העסק יעדכן בקרוב' };
   return { ok: true, amount: o.total, ref: o.orderId,
     instructions: 'מצב דמו: בפועל הלקוח יועבר לביט עם הסכום ' + o.total + ' ₪ ועם האסמכתא ' + o.orderId + '. בדמו אין מעבר אמיתי לביט.' };
 }
@@ -377,7 +390,7 @@ function demoCall(params, body) {
   else if (act === 'order') res = demoOrder(db, body);
   else if (act === 'order_status') {
     const o = db.orders.find(x => x.orderId === body.orderId);
-    res = o ? { ok: true, orderId: o.orderId, status: o.status, total: o.total } : { ok: false, error: 'הזמנה לא נמצאה' };
+    res = o ? { ok: true, orderId: o.orderId, status: o.status, total: o.total, pendingPrice: String(o.items).indexOf('[מחיר ייקבע]') >= 0 } : { ok: false, error: 'הזמנה לא נמצאה' };
   }
   else if (act === 'payment_link') res = demoPaymentLink(db, body);
   else if (act === 'login_request') res = demoLoginRequest(db, body);
@@ -388,6 +401,7 @@ function demoCall(params, body) {
     ? { ok: true, orders: db.orders.slice().reverse().map(o => ({ orderId: o.orderId, name: o.name, contact: o.contact,
         items: o.items, total: o.total, status: o.status, couponCode: o.couponCode })) }
     : { ok: false, error: 'סיסמה שגויה' };
+  else if (act === 'admin_set_price') res = adminOK ? demoSetPrice(db, body) : { ok: false, error: 'סיסמה שגויה' };
   else if (act === 'admin_set_status') res = adminOK ? demoSetStatus(db, body) : { ok: false, error: 'סיסמה שגויה' };
   else res = { ok: false, error: 'פעולה לא מוכרת' };
   dbSave(db);

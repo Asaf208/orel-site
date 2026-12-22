@@ -49,6 +49,14 @@ async function check() {
     $('payBox').classList.add('hidden');
     return;
   }
+  if (r.pendingPrice) {
+    $('box').innerHTML = `<div class="status-icon">🎁</div><h2>ההזמנה נקלטה</h2>
+      <p>מספר הזמנה: <b>${esc(id)}</b></p>
+      <p class="msg ok">המחיר של מארז הטעימות ייקבע על ידי העסק. העמוד יעדכן כשהמחיר ייקבע, ואז יוצג כפתור תשלום.</p>`;
+    $('payBox').classList.add('hidden');
+    timer = setTimeout(check, 15000);
+    return;
+  }
   $('box').innerHTML = `<div class="status-icon">🧾</div><h2>ההזמנה נשלחה, אבל עדיין לא שולמה</h2>
     <p>מספר הזמנה: <b>${esc(id)}</b></p>
     <p class="msg err">ההזמנה תאושר רק אחרי שהתשלום יתקבל. שליחת ההזמנה אינה תשלום.</p>

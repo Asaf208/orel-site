@@ -37,6 +37,8 @@
 <script src="common.js"></script>
 <script>
 function actions(o) {
+  if (o.status === 'new' && String(o.items).indexOf('[מחיר ייקבע]') >= 0) return `<input id="p_${o.orderId}" type="number" min="1" placeholder="מחיר סופי ₪" style="max-width:160px"> <button onclick="setPrice('${o.orderId}')">שמירת מחיר</button>
+    <button class="ghost" onclick="setSt('${o.orderId}','cancelled')">ביטול</button>`;
   if (o.status === 'new') return `<button onclick="setSt('${o.orderId}','paid')">סומן כשולם</button>
     <button class="ghost" onclick="setSt('${o.orderId}','cancelled')">ביטול</button>`;
   if (o.status === 'paid') return `<button onclick="setSt('${o.orderId}','delivered')">סומן כנמסר</button>`;
@@ -56,6 +58,12 @@ $('loadOrders').onclick = () => withBusy($('loadOrders'), 'טוען...', async (
       <div class="actions">${actions(o)}</div>
     </div>`).join('');
 });
+async function setPrice(orderId) {
+  const total = document.getElementById('p_' + orderId).value;
+  const r = await apiPost({ action: 'admin_set_price', password: $('pw').value, orderId, total });
+  if (!r.ok) return show('msg', r.error, false);
+  $('loadOrders').click();
+}
 async function setSt(orderId, status) {
   const r = await apiPost({ action: 'admin_set_status', password: $('pw').value, orderId, status });
   if (!r.ok) show('msg', r.error, false);

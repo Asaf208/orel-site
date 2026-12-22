@@ -38,14 +38,14 @@ function render() {
     <div class="line">
       <div>
         <b>${esc(l.m.name)}</b>
-        <div class="small">${l.m.price} ₪ ליחידה</div>
+        <div class="small">${l.m.variable ? 'מחיר ייקבע לאחר אישור העסק' : l.m.price + ' ₪ ליחידה'}</div>
         <div class="qty" style="margin-top:6px">
           <button class="ghost" onclick="changeQty('${l.id}',-1)" aria-label="הפחתה">−</button>
           <span>${l.qty}</span>
           <button onclick="changeQty('${l.id}',1)" aria-label="הוספה">+</button>
         </div>
       </div>
-      <div><b>${l.line} ₪</b></div>
+      <div><b>${l.m.variable ? 'ייקבע' : l.line + ' ₪'}</b></div>
     </div>`).join('');
   const sub = cartSubtotal(c);
   $('sum').innerHTML = `<h2>סיכום</h2>

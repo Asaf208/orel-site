@@ -65,6 +65,7 @@ function validateCheckout() {
     if (bad) errs.push('נא להזין כתובת למשלוח');
   }
   if (fulfillment() === 'pickup' && !$('pickupCity').value) errs.push('נא לבחור מקום איסוף: קרית מלאכי או נתניה');
+  if (cartLines(getCart()).some(l => l.m.variable) && !$('notes').value.trim()) errs.push('במארז טעימות יש לפרט בהערות אילו קינוחים תרצו');
   if (!cartCount(getCart())) errs.push('הסל ריק. בחרו קינוח לפני התשלום');
   return errs;
 }
@@ -76,9 +77,9 @@ function renderSum() {
   if (!lines.length) { $('sum').innerHTML = '<p>הסל ריק. <a href="shop.html">לבחירת קינוחים</a></p>'; return; }
   const fee = fulfillment() === 'delivery' ? SHOP.deliveryFee : 0;
   $('sum').innerHTML = `<ul class="plain summary-list">${lines.map(l =>
-    `<li><span>${esc(l.m.name)} × ${l.qty}</span><b>${l.line} ₪</b></li>`).join('')}</ul>
+    `<li><span>${esc(l.m.name)} × ${l.qty}</span><b>${l.m.variable ? 'ייקבע' : l.line + ' ₪'}</b></li>`).join('')}</ul>
     <div class="sum-row"><span>משלוח</span><b>${fee} ₪</b></div>
-    <div class="sum-row total"><span>מחיר סופי</span><b>${cartSubtotal(c) + fee} ₪</b></div>`;
+    <div class="sum-row total"><span>מחיר סופי</span><b>${cartSubtotal(c) + fee} ₪${lines.some(l => l.m.variable) ? ' + מארז טעימות (ייקבע לאחר אישור)' : ''}</b></div>`;
 }
 document.querySelectorAll('input[name="ful"]').forEach(r => r.addEventListener('change', renderSum));
 
