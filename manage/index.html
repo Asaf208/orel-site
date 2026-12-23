@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>ניהול - OREL PROTEIN DESSERTS</title>
+<style>
+:root { --bg:#fdf3f5; --surface:#ffffff; --text:#4a2440; --muted:#8a6478; --primary:#b8476f; --ghost:#f7e4ea; --ghost-text:#6e2f5a; --border:#ecd3da; --ok:#e9f6ee; --ok-text:#1f6b3d; --err:#fde8ea; --err-text:#b42340; --plum:#6e2f5a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#1d1120; --surface:#2a1a2c; --text:#f6e6ee; --muted:#c9a7b8; --primary:#e0789f; --ghost:#3a2440; --ghost-text:#f6e6ee; --border:#4a2f4f; --ok:#1f3327; --ok-text:#9be0b5; --err:#3d1f2b; --err-text:#ff9bb5; --plum:#f0b8cf; }
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; font-size:15px; }
+header { background:linear-gradient(135deg,var(--plum),var(--primary)); color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+header h1 { font-size:18px; margin:0; }
+header a { color:#fff; font-size:14px; margin-inline-start:12px; }
+main { max-width:1200px; margin:0 auto; padding:16px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+.login { max-width:380px; margin:60px auto; }
+label { display:block; font-size:14px; color:var(--muted); margin-bottom:4px; }
+input, select, button { font:inherit; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+button { background:var(--primary); color:#fff; border:none; cursor:pointer; }
+button.ghost { background:var(--ghost); color:var(--ghost-text); }
+button.on { background:var(--primary); color:#fff; }
+button[hidden] { display:none; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:14px; }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; }
+.stat b { display:block; font-size:24px; color:var(--primary); }
+.stat span { font-size:13px; color:var(--muted); }
+.tbl { width:100%; border-collapse:collapse; font-size:14px; }
+.tbl th, .tbl td { text-align:start; padding:8px; border-bottom:1px solid var(--border); vertical-align:top; }
+.tbl th { color:var(--muted); font-weight:600; font-size:13px; white-space:nowrap; }
+.badge { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12px; background:var(--ghost); color:var(--ghost-text); margin-top:2px; }
+.bar { height:10px; background:var(--ghost); border-radius:999px; overflow:hidden; min-width:120px; margin-bottom:4px; }
+.bar i { display:block; height:100%; background:var(--primary); }
+.msg { padding:10px 12px; border-radius:10px; margin:10px 0; display:none; }
+.msg.ok { display:block; background:var(--ok); color:var(--ok-text); }
+.msg.err { display:block; background:var(--err); color:var(--err-text); }
+.small { font-size:12px; color:var(--muted); }
+.wrap { overflow-x:auto; }
+.tabs { margin-bottom:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ניהול · OREL PROTEIN DESSERTS</h1>
+  <div class="row">
+    <a href="../index.html">לאתר</a>
+    <a href="../admin.html">ניהול הזמנות (מסך ישן)</a>
+    <button class="ghost" id="logout" hidden>יציאה</button>
+  </div>
+</header>
+
+<main>
+  <section id="loginBox" class="card login">
+    <h2 style="margin:0 0 12px;font-size:20px">כניסה לממשק הניהול</h2>
+    <label for="pw">סיסמת מנהל</label>
+    <div class="row">
+      <input id="pw" type="password" autocomplete="current-password" style="flex:1 1 180px">
+      <button id="loginBtn">כניסה</button>
+    </div>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="stats" id="stats"></div>
+
+    <div class="row tabs">
+      <button id="tabOrders" class="on">הזמנות</button>
+      <button id="tabCards" class="ghost">כרטיסיות</button>
+      <span style="flex:1"></span>
+      <button class="ghost" id="refresh">רענון</button>
+      <button class="ghost" id="exportBtn">ייצוא CSV</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <section id="secOrders" class="card">
+      <div class="row" style="margin-bottom:10px">
+        <select id="fStatus">
+          <option value="all">כל הסטטוסים</option>
+          <option value="new">ממתינה לתשלום</option>
+          <option value="paid">שולמה</option>
+          <option value="delivered">נמסרה</option>
+          <option value="cancelled">בוטלה</option>
+        </select>
+        <input id="fSearch" type="search" placeholder="חיפוש: שם, אימייל, טלפון או מספר הזמנה" style="flex:1 1 260px">
+      </div>
+      <div class="wrap">
+        <table class="tbl">
+          <thead><tr><th>תאריך</th><th>הזמנה</th><th>לקוח</th><th>פריטים</th><th>סכום</th><th>קבלה</th><th>סטטוס</th><th>פעולות</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="secCards" class="card" hidden>
+      <div class="row" style="margin-bottom:10px">
+        <input id="cSearch" type="search" placeholder="חיפוש לפי שם, אימייל או טלפון" style="flex:1 1 260px">
+      </div>
+      <div class="wrap">
+        <table class="tbl">
+          <thead><tr><th>לקוח</th><th>ניקובים</th><th>מצב כרטיסייה</th><th>קופון</th><th>הזמנות</th></tr></thead>
+          <tbody id="cardsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// כתובת השרת החי: אותה כתובת שב-common.js של האתר
+const API = 'https://script.google.com/macros/s/AKfycbxyAfufZixQSNJb2E4lHKluFaidPWUYtOLdPeojYnUjvZy13U8_JtQSKlI13t25MY2v/exec';
+
+const $ = id => document.getElementById(id);
+const STATUS = { new: 'ממתינה לתשלום', paid: 'שולמה', delivered: 'נמסרה', cancelled: 'בוטלה' };
+const PENDING = '[מחיר ייקבע]';
+let PW = '', ORDERS = [], CARDS = [], MAX = 10, TIMER = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function money(n) { return Number(n || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 }); }
+function dt(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }); }
+function dateOnly(ms) { return ms ? new Date(Number(ms)).toLocaleDateString('he-IL') : ''; }
+function showMsg(id, text, ok) { const el = $(id); el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = text; }
+
+async function call(body) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ password: PW }, body)) });
+  const j = await r.json();
+  if (j.error === 'פעולה לא מוכרת') j.error = 'השרת לא מעודכן: בצעו פריסה חדשה של Code.gs ב-Apps Script';
+  return j;
+}
+
+async function loadAll() {
+  const [o, c] = await Promise.all([call({ action: 'admin_orders' }), call({ action: 'admin_cards' })]);
+  if (!o.ok) throw new Error(o.error);
+  if (!c.ok) throw new Error(c.error);
+  ORDERS = o.orders;
+  CARDS = c.cards;
+  MAX = c.maxPunches || 10;
+  renderStats();
+  renderOrders();
+  renderCards();
+}
+
+async function refresh() {
+  try { await loadAll(); showMsg('msg', 'הנתונים עודכנו ' + new Date().toLocaleTimeString('he-IL'), true); }
+  catch (e) { showMsg('msg', e.message, false); }
+}
+
+async function login(pw) {
+  PW = pw;
+  try { await loadAll(); }
+  catch (e) { PW = ''; return showMsg('loginMsg', e.message, false); }
+  sessionStorage.setItem('mgmtPw', pw);
+  $('loginBox').hidden = true;
+  $('app').hidden = false;
+  $('logout').hidden = false;
+  clearInterval(TIMER);
+  TIMER = setInterval(() => { if (PW) loadAll().catch(() => {}); }, 60000);
+}
+
+function renderStats() {
+  const pendingOrders = ORDERS.filter(o => o.status === 'new');
+  const pendingPrice = pendingOrders.filter(o => String(o.items).includes(PENDING)).length;
+  const collected = ORDERS.filter(o => o.status === 'paid' || o.status === 'delivered').reduce((s, o) => s + Number(o.total || 0), 0);
+  const rewards = CARDS.filter(c => c.cardStatus === 'reward' && c.couponStatus === 'active').length;
+  const stats = [
+    [pendingOrders.length, 'הזמנות ממתינות לתשלום'],
+    [pendingPrice, 'ממתינות לקביעת מחיר'],
+    [CARDS.length, 'כרטיסיות סה"כ'],
+    [rewards, 'קופונים פעילים'],
+    [money(collected) + ' ₪', 'סה"כ שולם מאז ומתמיד']
+  ];
+  $('stats').innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+
+function btn(orderId, status, label, cls) {
+  return `<button class="${cls || ''}" onclick="setStatus('${esc(orderId)}','${status}')">${label}</button> `;
+}
+
+function orderActions(o) {
+  const id = esc(o.orderId);
+  if (o.status === 'new' && String(o.items).includes(PENDING)) {
+    return `<div class="row" style="margin-bottom:6px"><input id="p_${id}" type="number" min="1" step="0.01" placeholder="מחיר ₪" style="width:120px">
+      <button onclick="setPrice('${id}')">שמירת מחיר</button></div>` + btn(o.orderId, 'cancelled', 'ביטול', 'ghost');
+  }
+  if (o.status === 'new') return btn(o.orderId, 'paid', 'סימון כשולמה') + btn(o.orderId, 'cancelled', 'ביטול', 'ghost');
+  if (o.status === 'paid') return btn(o.orderId, 'delivered', 'סימון כנמסרה');
+  return '';
+}
+
+function renderOrders() {
+  const st = $('fStatus').value;
+  const q = $('fSearch').value.trim().toLowerCase();
+  const list = ORDERS.filter(o => (st === 'all' || o.status === st) &&
+    (!q || [o.name, o.contact, o.orderId].some(v => String(v).toLowerCase().includes(q))));
+  $('ordersBody').innerHTML = list.length ? list.map(o => {
+    const pend = String(o.items).includes(PENDING);
+    const place = o.fulfillment === 'delivery' ? 'משלוח: ' + o.address : o.address;
+    return `<tr>
+      <td>${esc(dt(o.createdAt))}</td>
+      <td><b>${esc(o.orderId)}</b>${o.couponCode ? '<br><span class="badge">מימוש קופון</span>' : ''}${o.punched ? '<br><span class="badge">ניקוב</span>' : ''}</td>
+      <td>${esc(o.name)}<br><span class="small">${esc(o.contact)}</span></td>
+      <td>${esc(String(o.items).replace(PENDING, ''))}${pend ? '<br><span class="badge">מחיר ייקבע</span>' : ''}${o.notes ? '<br><span class="small">הערות: ' + esc(o.notes) + '</span>' : ''}</td>
+      <td>${pend ? 'ייקבע' : money(o.total) + ' ₪'}${Number(o.discount) > 0 ? '<br><span class="small">הנחה ' + money(o.discount) + ' ₪</span>' : ''}</td>
+      <td>${esc(place)}</td>
+      <td><span class="badge">${esc(STATUS[o.status] || o.status)}</span></td>
+      <td>${orderActions(o)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="8" class="small">אין הזמנות שתואמות לסינון</td></tr>';
+}
+
+function couponText(c) {
+  if (c.couponStatus === 'active') return `<span class="badge">פעיל</span> <b>${esc(c.couponCode)}</b><br><span class="small">תוקף עד ${esc(dateOnly(c.couponExpires))}</span>`;
+  if (c.couponStatus === 'reserved') return `<span class="badge">משויך להזמנה פתוחה</span> <b>${esc(c.couponCode)}</b>`;
+  if (c.couponStatus === 'used') return `<span class="small">נוצל (${esc(c.couponCode)})</span>`;
+  if (c.couponStatus === 'expired') return `<span class="small">פג תוקף (${esc(c.couponCode)})</span>`;
+  return '<span class="small">אין</span>';
+}
+
+function renderCards() {
+  const q = $('cSearch').value.trim().toLowerCase();
+  const list = CARDS.filter(c => !q || [c.name, c.contact].some(v => String(v).toLowerCase().includes(q)));
+  $('cardsBody').innerHTML = list.length ? list.map(c => {
+    const pct = Math.min(100, Math.round((Number(c.punches) / MAX) * 100));
+    const status = c.cardStatus === 'reward' ? '<span class="badge">הטבה זמינה</span>' : 'פעילה';
+    return `<tr>
+      <td>${esc(c.name)}<br><span class="small">${esc(c.contact)}</span></td>
+      <td><div class="bar"><i style="width:${pct}%"></i></div><span class="small">${esc(c.punches)} / ${MAX}</span></td>
+      <td>${status}</td>
+      <td>${couponText(c)}</td>
+      <td><span class="small">פתוחות: ${esc(c.openOrders)}<br>ששולמו: ${esc(c.paidOrders)}</span></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" class="small">אין כרטיסיות שתואמות לחיפוש</td></tr>';
+}
+
+async function setStatus(orderId, status) {
+  const question = status === 'paid' ? 'לסמן כשולמה? השרת יעדכן את הניקוב או את הקופון של הלקוח.'
+    : status === 'delivered' ? 'לסמן כנמסרה?' : 'לבטל את ההזמנה?';
+  if (!confirm(question)) return;
+  const r = await call({ action: 'admin_set_status', orderId: orderId, status: status });
+  if (!r.ok) return showMsg('msg', r.error, false);
+  showMsg('msg', 'ההזמנה עודכנה', true);
+  refresh();
+}
+
+async function setPrice(orderId) {
+  const r = await call({ action: 'admin_set_price', orderId: orderId, total: $('p_' + orderId).value });
+  if (!r.ok) return showMsg('msg', r.error, false);
+  showMsg('msg', 'המחיר נשמר. הלקוח יכול לשלם עכשיו', true);
+  refresh();
+}
+
+function setTab(t) {
+  $('secOrders').hidden = t !== 'orders';
+  $('secCards').hidden = t !== 'cards';
+  $('tabOrders').className = t === 'orders' ? 'on' : 'ghost';
+  $('tabCards').className = t === 'cards' ? 'on' : 'ghost';
+  $('exportBtn').dataset.tab = t;
+}
+
+function exportCsv() {
+  const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const isOrders = $('exportBtn').dataset.tab !== 'cards';
+  const rows = isOrders
+    ? [['תאריך', 'מספר הזמנה', 'שם', 'אימייל/טלפון', 'פריטים', 'סכום', 'הנחה', 'קבלה', 'סטטוס', 'קופון', 'הערות']]
+        .concat(ORDERS.map(o => [dt(o.createdAt), o.orderId, o.name, o.contact, String(o.items).replace(PENDING, ''), o.total, o.discount,
+          o.fulfillment === 'delivery' ? 'משלוח: ' + o.address : o.address, STATUS[o.status] || o.status, o.couponCode, o.notes]))
+    : [['שם', 'אימייל/טלפון', 'ניקובים', 'מצב', 'קופון', 'תוקף קופון', 'הזמנות פתוחות', 'הזמנות ששולמו']]
+        .concat(CARDS.map(c => [c.name, c.contact, c.punches, c.cardStatus, c.couponCode, dateOnly(c.couponExpires), c.openOrders, c.paidOrders]));
+  const csv = '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = (isOrders ? 'orders' : 'cards') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
+$('loginBtn').onclick = () => login($('pw').value);
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login($('pw').value); });
+$('logout').onclick = () => { sessionStorage.removeItem('mgmtPw'); location.reload(); };
+$('refresh').onclick = refresh;
+$('exportBtn').onclick = exportCsv;
+$('tabOrders').onclick = () => setTab('orders');
+$('tabCards').onclick = () => setTab('cards');
+$('fStatus').onchange = renderOrders;
+$('fSearch').oninput = renderOrders;
+$('cSearch').oninput = renderCards;
+setTab('orders');
+
+// כניסה אוטומטית באותו חלון דפדפן, עד סגירת הלשונית
+const saved = sessionStorage.getItem('mgmtPw');
+if (saved) login(saved);
+</script>
+</body>
+</html>
