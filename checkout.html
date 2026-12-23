@@ -32,7 +32,10 @@
       <label id="pickupField" class="field"><span>מקום איסוף <em>*</em></span><select id="pickupCity" class="sel"><option value="">בחרו מקום איסוף</option><option>קרית מלאכי</option><option>נתניה</option></select></label>
       <p class="small">האיסוף מתואם מראש עם העסק. בחרו את מקום האיסוף לפני התשלום.</p>
       <label id="addrField" class="field hidden"><span>כתובת למשלוח בקרית מלאכי <em>*</em></span><input id="address" autocomplete="street-address"></label>
-      <label class="field"><span>קוד קופון (אם קיבלתם הטבה)</span><input id="couponCode" autocomplete="off" style="text-transform:uppercase"></label>
+      <label class="field"><span>קוד קופון (אם קיבלתם הטבה)</span>
+        <div style="display:flex;gap:8px"><input id="couponCode" autocomplete="off" style="text-transform:uppercase;flex:1"><button id="applyCoupon" class="ghost" type="button">החלת קופון</button></div>
+      </label>
+      <div id="couponMsg"></div>
       <label class="field"><span>הערות להזמנה</span><textarea id="notes" rows="2"></textarea></label>
     </section>
     <section>
@@ -67,8 +70,36 @@ function validateCheckout() {
   if (fulfillment() === 'pickup' && !$('pickupCity').value) errs.push('נא לבחור מקום איסוף: קרית מלאכי או נתניה');
   if (cartLines(getCart()).some(l => l.m.variable) && !$('notes').value.trim()) errs.push('במארז טעימות יש לפרט בהערות אילו קינוחים תרצו');
   if (!cartCount(getCart())) errs.push('הסל ריק. בחרו קינוח לפני התשלום');
+  if ($('couponCode').value.trim() && !APPLIED) errs.push('לחצו על "החלת קופון" כדי לאמת את הקוד לפני שליחת ההזמנה');
   return errs;
 }
+
+// קופון שאושר בשרת. נשמר עד שהלקוח משנה את הקוד
+let APPLIED = null;   // { code, percent }
+function showCouponMsg(text, ok) {
+  $('couponMsg').innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${esc(text)}</div>`;
+}
+function couponDiscount(c) {
+  return APPLIED ? Math.round(cartSubtotal(c) * APPLIED.percent) / 100 : 0;
+}
+$('couponCode').addEventListener('input', () => {
+  APPLIED = null;
+  $('couponMsg').innerHTML = '';
+  renderSum();
+});
+$('applyCoupon').onclick = () => withBusy($('applyCoupon'), 'בודק...', async () => {
+  const code = $('couponCode').value.trim();
+  const contact = $('contact').value.trim();
+  if (!code) return showCouponMsg('נא להזין קוד קופון', false);
+  if (!validContact(contact)) return showCouponMsg('נא להזין אימייל או טלפון לפני החלת הקופון', false);
+  let r;
+  try { r = await apiPost({ action: 'check_coupon', contact: contact, code: code }); }
+  catch (e) { return showCouponMsg('שגיאת תקשורת עם השרת. נסו שוב', false); }
+  if (!r.ok) { APPLIED = null; renderSum(); return showCouponMsg(r.error, false); }
+  APPLIED = { code: r.code, percent: r.percent };
+  showCouponMsg('הקופון אושר: ' + r.percent + '% הנחה על הקינוחים', true);
+  renderSum();
+});
 function renderSum() {
   const c = getCart();
   const lines = cartLines(c);
@@ -76,10 +107,13 @@ function renderSum() {
   $('pickupField').classList.toggle('hidden', fulfillment() !== 'pickup');
   if (!lines.length) { $('sum').innerHTML = '<p>הסל ריק. <a href="shop.html">לבחירת קינוחים</a></p>'; return; }
   const fee = fulfillment() === 'delivery' ? SHOP.deliveryFee : 0;
+  const disc = couponDiscount(c);
+  const total = Math.round((cartSubtotal(c) - disc + fee) * 100) / 100;
   $('sum').innerHTML = `<ul class="plain summary-list">${lines.map(l =>
     `<li><span>${esc(l.m.name)} × ${l.qty}</span><b>${l.m.variable ? 'ייקבע' : l.line + ' ₪'}</b></li>`).join('')}</ul>
+    ${disc ? `<div class="sum-row"><span>הנחת קופון ${APPLIED.percent}%</span><b>-${disc} ₪</b></div>` : ''}
     <div class="sum-row"><span>משלוח</span><b>${fee} ₪</b></div>
-    <div class="sum-row total"><span>מחיר סופי</span><b>${cartSubtotal(c) + fee} ₪${lines.some(l => l.m.variable) ? ' + מארז טעימות (ייקבע לאחר אישור)' : ''}</b></div>`;
+    <div class="sum-row total"><span>מחיר סופי</span><b>${total} ₪${lines.some(l => l.m.variable) ? ' + מארז טעימות (ייקבע לאחר אישור)' : ''}</b></div>`;
 }
 document.querySelectorAll('input[name="ful"]').forEach(r => r.addEventListener('change', renderSum));
 
@@ -90,7 +124,7 @@ $('pay').onclick = () => withBusy($('pay'), 'מעבד...', async () => {
   try {
     const r = await apiPost({
       action: 'order', name: $('name').value, contact: $('contact').value,
-      couponCode: $('couponCode').value, notes: $('notes').value,
+      couponCode: APPLIED ? APPLIED.code : '', notes: $('notes').value,
       fulfillment: fulfillment(), address: $('address').value, pickupCity: $('pickupCity').value, items
     });
     if (!r.ok) { store.set('lastError', r.error); location.href = 'error.html'; return; }
