@@ -9,8 +9,10 @@
 <style>
 :root { --bg:#fdf3f5; --surface:#ffffff; --text:#4a2440; --muted:#8a6478; --primary:#b8476f; --ghost:#f7e4ea; --ghost-text:#6e2f5a; --border:#ecd3da; --ok:#e9f6ee; --ok-text:#1f6b3d; --err:#fde8ea; --err-text:#b42340; --plum:#6e2f5a; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#1d1120; --surface:#2a1a2c; --text:#f6e6ee; --muted:#c9a7b8; --primary:#e0789f; --ghost:#3a2440; --ghost-text:#f6e6ee; --border:#4a2f4f; --ok:#1f3327; --ok-text:#9be0b5; --err:#3d1f2b; --err-text:#ff9bb5; --plum:#f0b8cf; }
+  :root:not([data-theme="light"]) { --bg:#1d1120; --surface:#2a1a2c; --text:#f6e6ee; --muted:#c9a7b8; --primary:#e0789f; --ghost:#3a2440; --ghost-text:#f6e6ee; --border:#4a2f4f; --ok:#1f3327; --ok-text:#9be0b5; --err:#3d1f2b; --err-text:#ff9bb5; --plum:#f0b8cf; }
 }
+:root[data-theme="dark"] { --bg:#1d1120; --surface:#2a1a2c; --text:#f6e6ee; --muted:#c9a7b8; --primary:#e0789f; --ghost:#3a2440; --ghost-text:#f6e6ee; --border:#4a2f4f; --ok:#1f3327; --ok-text:#9be0b5; --err:#3d1f2b; --err-text:#ff9bb5; --plum:#f0b8cf; }
+:root[data-theme="light"] { --bg:#fdf3f5; --surface:#ffffff; --text:#4a2440; --muted:#8a6478; --primary:#b8476f; --ghost:#f7e4ea; --ghost-text:#6e2f5a; --border:#ecd3da; --ok:#e9f6ee; --ok-text:#1f6b3d; --err:#fde8ea; --err-text:#b42340; --plum:#6e2f5a; }
 * { box-sizing: border-box; }
 body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; font-size:15px; }
 header { background:linear-gradient(135deg,var(--plum),var(--primary)); color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
@@ -50,6 +52,7 @@ button[hidden] { display:none; }
   <div class="row">
     <a href="../index.html">לאתר</a>
     <a href="../admin.html">ניהול הזמנות (מסך ישן)</a>
+    <button class="ghost" id="theme">מצב בהיר</button>
     <button class="ghost" id="logout" hidden>יציאה</button>
   </div>
 </header>
@@ -277,6 +280,21 @@ function exportCsv() {
   a.download = (isOrders ? 'orders' : 'cards') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
   a.click();
 }
+
+// מצב כהה/בהיר: ברירת המחדל לפי הגדרות המכשיר, ואחר כך הבחירה שלכם נשמרת בדפדפן
+function effectiveTheme() {
+  return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('theme').textContent = t === 'dark' ? 'מצב בהיר' : 'מצב כהה';
+}
+$('theme').onclick = () => {
+  const t = effectiveTheme() === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('mgmtTheme', t);
+  applyTheme(t);
+};
+applyTheme(localStorage.getItem('mgmtTheme') || effectiveTheme());
 
 $('loginBtn').onclick = () => login($('pw').value);
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login($('pw').value); });
