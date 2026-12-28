@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /manage/
+Disallow: /admin.html
+
+Sitemap: https://orelwellness.co.il/sitemap.xml
