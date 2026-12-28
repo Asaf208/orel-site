@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /manage/
 Disallow: /admin.html
 
-Sitemap: https://orelwellness.co.il/sitemap.xml
+Sitemap: https://www.orelwellness.co.il/sitemap.xml
