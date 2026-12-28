@@ -41,6 +41,7 @@
     <section>
       <h2>סיכום ההזמנה</h2>
       <div id="sum"></div>
+      <label class="opt" style="margin-top:12px"><input type="checkbox" id="agree"> קראתי ואני מסכים/ה ל<a href="terms.html">תנאי השימוש והזמנה</a> ול<a href="privacy.html">מדיניות הפרטיות</a></label>
       <div id="payMsg"></div>
       <button id="pay" class="full" type="button" style="margin-top:12px">שליחת ההזמנה</button>
       <p class="small">לאחר שליחת ההזמנה תועברו לעמוד התשלום. ההזמנה תאושר רק לאחר קבלת התשלום.</p>
@@ -70,6 +71,7 @@ function validateCheckout() {
   if (fulfillment() === 'pickup' && !$('pickupCity').value) errs.push('נא לבחור מקום איסוף: קרית מלאכי או נתניה');
   if (cartLines(getCart()).some(l => l.m.variable) && !$('notes').value.trim()) errs.push('במארז טעימות יש לפרט בהערות אילו קינוחים תרצו');
   if (!cartCount(getCart())) errs.push('הסל ריק. בחרו קינוח לפני התשלום');
+  if (!$('agree').checked) errs.push('יש לאשר את תנאי השימוש ואת מדיניות הפרטיות לפני שליחת ההזמנה');
   if ($('couponCode').value.trim() && !APPLIED) errs.push('לחצו על "החלת קופון" כדי לאמת את הקוד לפני שליחת ההזמנה');
   return errs;
 }
